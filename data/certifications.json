@@ -1,5 +1,21 @@
 [
   {
+    "id": "asean-ai-career-readiness",
+    "title": "AI Career Readiness Training",
+    "shortTitle": "AI Career Readiness",
+    "issuer": "ASEAN Foundation (ASEAN Ahead), supported by LinkedIn",
+    "date": "November 29, 2026",
+    "badge": "Course",
+    "image": "/assets/certificates/asean-ai-career-readiness.png",
+    "imagePosition": "center",
+    "certificateImage": "/assets/certificates/asean-ai-career-readiness.png",
+    "description": "Certificate of Completion for successfully completing the AI Career Readiness Training on ada.aseanfoundation.org.",
+    "link": {
+      "label": "ASEAN Foundation training site",
+      "url": "https://ada.aseanfoundation.org"
+    }
+  },
+  {
     "id": "aws-academy-cloud-foundations",
     "title": "AWS Academy Graduate – Cloud Foundations",
     "shortTitle": "AWS Cloud Foundations",
