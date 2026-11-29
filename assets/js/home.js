@@ -47,6 +47,8 @@ function initScrollSpy() {
   const bar = h("span", { class: "nav__indicator", "aria-hidden": "true" });
   ul.append(bar);
   let current = "";
+  let lastUserMove = 0;
+  initNavSwipe(ul, () => { lastUserMove = Date.now(); });
   const activeLinks = () => links.filter((a) => a.getAttribute("aria-current"));
 
   // The bar spans every active link (side-by-side sections are active together).
@@ -68,8 +70,9 @@ function initScrollSpy() {
     }
     const active = activeLinks();
     moveBar(active);
-    // keep the active link(s) visible in the side-scrolling nav on small screens
-    if (active.length && ul.scrollWidth > ul.clientWidth) {
+    // keep the active link(s) visible in the side-scrolling nav on small screens,
+    // but not while the visitor is swiping or dragging the strip themselves
+    if (active.length && ul.scrollWidth > ul.clientWidth && Date.now() - lastUserMove > 2500) {
       const target = active[0].offsetLeft - 24;
       ul.scrollTo({ left: Math.max(0, target), behavior: reducedMotion() ? "auto" : "smooth" });
     }
@@ -93,6 +96,47 @@ function initScrollSpy() {
 
   addEventListener("resize", () => { moveBar(activeLinks()); update(); }, { passive: true });
   if (document.fonts) document.fonts.ready.then(() => moveBar(activeLinks()));
+}
+
+/* ---------- Nav tabs: swipe on touch, drag with a mouse, fade the edges that hide more tabs ---------- */
+function initNavSwipe(ul, onUserMove) {
+  const wrap = ul.parentElement; // <nav>, holds the edge fades
+  const edges = () => {
+    const max = ul.scrollWidth - ul.clientWidth;
+    wrap.classList.toggle("has-more-left", ul.scrollLeft > 4);
+    wrap.classList.toggle("has-more-right", ul.scrollLeft < max - 4);
+  };
+  ul.addEventListener("scroll", edges, { passive: true });
+  addEventListener("resize", edges, { passive: true });
+  if (document.fonts) document.fonts.ready.then(edges);
+  edges();
+
+  // Touch already scrolls natively; just note it so the scroll-spy doesn't snap the strip back.
+  ul.addEventListener("touchstart", onUserMove, { passive: true });
+  ul.addEventListener("touchmove", onUserMove, { passive: true });
+  ul.addEventListener("wheel", onUserMove, { passive: true });
+
+  // Mouse: click-and-drag to move the strip. A real drag swallows the click that follows it.
+  let startX = 0, startLeft = 0, dragging = false, moved = false;
+  ul.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || ul.scrollWidth <= ul.clientWidth) return;
+    dragging = true; moved = false; startX = e.clientX; startLeft = ul.scrollLeft;
+  });
+  addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) < 5) return;
+    if (!moved) { moved = true; ul.classList.add("is-dragging"); }
+    ul.scrollLeft = startLeft - dx;
+    onUserMove();
+  });
+  addEventListener("pointerup", () => {
+    if (!dragging) return;
+    dragging = false;
+    ul.classList.remove("is-dragging");
+  });
+  ul.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  ul.addEventListener("dragstart", (e) => e.preventDefault()); // links would otherwise start a native drag
 }
 
 /* ---------- Stats strip (computed from the data, nothing hard-coded) ---------- */

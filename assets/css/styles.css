@@ -516,6 +516,22 @@ main { padding-bottom: 48px; }
 .nav > nav { flex: 1 1 auto; min-width: 0; }
 .nav__links { max-width: 100%; overflow-y: hidden; overscroll-behavior-x: contain; } /* swiping past the last tab stops there instead of dragging the page */
 
+/* Swipeable / draggable tab strip: smooth touch momentum, grab cursor, and edge fades that
+   show there are more tabs off-screen (toggled by initNavSwipe in home.js). */
+.nav__links { -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scroll-padding-inline: 24px; }
+.nav > nav { position: relative; }
+.nav > nav::before, .nav > nav::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 28px; z-index: 1;
+  pointer-events: none; opacity: 0; transition: opacity var(--t-fast);
+}
+.nav > nav::before { left: 0; background: linear-gradient(to right, var(--bg), transparent); }
+.nav > nav::after { right: 0; background: linear-gradient(to left, var(--bg), transparent); }
+.nav > nav.has-more-left::before, .nav > nav.has-more-right::after { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .nav > nav.has-more-left .nav__links, .nav > nav.has-more-right .nav__links { cursor: grab; }
+}
+.nav__links.is-dragging, .nav__links.is-dragging a { cursor: grabbing; user-select: none; }
+
 /* ---------- GitHub language bars ---------- */
 .langbar { margin: 0 0 18px; }
 .langbar__caption { margin: 0 0 8px !important; font-size: 13px; color: var(--muted); }

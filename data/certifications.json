@@ -1,5 +1,26 @@
 [
   {
+    "id": "aws-academy-cloud-foundations",
+    "title": "AWS Academy Graduate – Cloud Foundations",
+    "shortTitle": "AWS Cloud Foundations",
+    "issuer": "Amazon Web Services Training and Certification",
+    "date": "November 27, 2026",
+    "badge": "Training Badge",
+    "description": "Training badge for completing the AWS Academy Cloud Foundations course.",
+    "skills": [
+      "AWS Architecture",
+      "AWS Cloud",
+      "AWS Core Services",
+      "AWS Pricing",
+      "AWS Support"
+    ],
+    "link": {
+      "label": "Verify on Credly",
+      "url": "https://www.credly.com/badges/9b265fa4-3bfa-4b55-9643-0cbd95763d73"
+    },
+    "icon": "https://images.credly.com/size/340x340/images/e3541a0c-dd4a-4820-8052-5001006efc85/blob"
+  },
+  {
     "id": "tesda-nc2-css",
     "title": "National Certificate II in Computer Systems Servicing",
     "shortTitle": "CSS NC II",
