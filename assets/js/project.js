@@ -31,8 +31,15 @@ async function init() {
       h("a", { class: "btn btn--primary", href: "/" }, "Back to portfolio")));
     return;
   }
-  document.title = `${item.shortTitle || item.title}${profile.name ? ` — ${profile.name}` : ""}`;
-  document.querySelector('meta[name="description"]')?.setAttribute("content", item.description || item.title);
+  const pageTitle = `${item.shortTitle || item.title}${profile.name ? ` — ${profile.name}` : ""}`;
+  const pageDesc = item.description || item.title;
+  document.title = pageTitle;
+  document.querySelector('meta[name="description"]')?.setAttribute("content", pageDesc);
+  document.querySelector('meta[property="og:title"]')?.setAttribute("content", pageTitle);
+  document.querySelector('meta[property="og:description"]')?.setAttribute("content", pageDesc);
+  if (safeUrl(item.image) && profile.siteUrl) {
+    document.querySelector('meta[property="og:image"]')?.setAttribute("content", profile.siteUrl.replace(/\/$/, "") + safeUrl(item.image));
+  }
   render(item, gh);
 }
 
@@ -69,6 +76,10 @@ function render(item, gh) {
     missing.length ? devNote(`Still empty in data/${item._cat.file}: ${missing.join(", ")}. Empty sections are hidden on the live site.`) : null,
     demo && demoBlock(item, demo, cover),
     has(cs.problem) && block("The problem", h("p", {}, cs.problem)),
+    has(cs.architecture) && block("System architecture", h("ol", { class: "arch-flow" }, cs.architecture.map((step, i) =>
+      h("li", { class: "reveal", style: `--delay:${i * 70}ms` },
+        h("span", { class: "arch-flow__step" }, `0${i + 1}`),
+        h("div", {}, h("h3", {}, step.layer), h("p", {}, step.detail)))))),
     has(cs.features) && block("Key features", h("ul", { class: "features" }, cs.features.map((f, i) =>
       h("li", { class: "reveal", style: `--delay:${i * 60}ms` }, h("h3", {}, f.title), has(f.description) ? h("p", {}, f.description) : null)))),
     has(cs.outcomes) && block("Outcomes", h("ul", { class: "outcomes" }, cs.outcomes.map((o) => h("li", {}, o)))),

@@ -60,9 +60,14 @@
         }
       ],
       "outcomes": [
-        "Replaced paper-based records with one system for stock, sales and orders.",
-        "Automated stock-level reports that used to take much longer to prepare by hand.",
-        "Added an AI chatbot that answers customers' questions."
+        "Replaced paper-based logs across 3 user roles (Admin, Staff, Customer) with one centralized POS, inventory, and reservation system.",
+        "Automated stock-level reporting and reservation slot conflict blocking directly from live MySQL order data.",
+        "Integrated a GPT-4o-mini customer assistant to answer dining, policy, and booking questions 24/7."
+      ],
+      "architecture": [
+        { "layer": "Web Client", "detail": "Responsive HTML/CSS/JavaScript UI with FullCalendar reservation scheduling and Chart.js sales analytics." },
+        { "layer": "PHP Backend & Auth", "detail": "Role-scoped PHP controllers handling POS billing, menu updates, and session-based Admin/Staff/Customer portals." },
+        { "layer": "Data & AI Layer", "detail": "MySQL (MariaDB) relational schema for inventory and orders, paired with OpenAI API (GPT-4o-mini) for customer support." }
       ],
       "liveUrl": "",
       "repoUrl": "",
@@ -126,9 +131,14 @@
         }
       ],
       "outcomes": [
-        "Replaced the client's Excel workbooks with one web app for inventory, client orders, production and QA.",
-        "Five staff roles (Owner, Admin, Inventory, Production, QA) each see only what they need, enforced in the database.",
-        "Imported the client's existing spreadsheets automatically, flagging every row that needed review."
+        "Consolidated multiple fragmented client Excel workbooks into a single live web app covering inventory, orders, production, and QA.",
+        "Enforced 5 staff roles (Owner, Admin, Inventory, Production, QA) at the database layer using PostgreSQL Row-Level Security.",
+        "Built an automated ExcelJS importer that migrates legacy spreadsheets while flagging malformed rows for staff review."
+      ],
+      "architecture": [
+        { "layer": "React + Vite Frontend", "detail": "Role-tailored views for stock balances, OR-numbered client orders, production stages, QA checks, and ExcelJS workbook import." },
+        { "layer": "Database Security (RLS)", "detail": "Supabase Auth + PostgreSQL Row-Level Security restricting data visibility and mutations across 5 operational roles." },
+        { "layer": "Server Logic & Reporting", "detail": "Supabase Edge Functions and live SQL aggregations powering operational reports from real-time inventory movements." }
       ],
       "liveUrl": "https://sassystrands.vercel.app",
       "repoUrl": "",

@@ -53,8 +53,14 @@
         }
       ],
       "outcomes": [
-        "Led a team of 5 developers from architecture through deployment; live at sti-360.vercel.app.",
-        "Brought 4 departments into one portal with 7 role-based dashboards: Superuser, Admin, Front Desk, Guidance, Marketing, Student and Exam Taker."
+        "Led a team of 5 developers from system architecture through production deployment; live at sti-360.vercel.app.",
+        "Unified 4 campus departments into one portal with 7 role-based dashboards: Superuser, Admin, Front Desk, Guidance, Marketing, Student, and Exam Taker.",
+        "Built an offline-capable browser demo so stakeholders and recruiters can launch Admin or Student views directly with zero setup."
+      ],
+      "architecture": [
+        { "layer": "Frontend SPA", "detail": "React + Vite + Tailwind CSS powering 7 role-scoped dashboards, Recharts analytics, Leaflet maps, and PDF/OCR tools." },
+        { "layer": "Auth & Access Control", "detail": "Supabase Auth paired with PostgreSQL Row-Level Security (RLS) isolating records per campus role." },
+        { "layer": "Serverless & Database", "detail": "PostgreSQL + PL/pgSQL views, triggers, and archive vault backed by Supabase Edge Functions for assessment analysis." }
       ],
       "liveUrl": "https://sti-360.vercel.app",
       "demoUrl": "/demos/sti-360",

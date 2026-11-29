@@ -359,14 +359,14 @@ main { padding-bottom: 48px; }
 .row-group .row { margin: 0; }
 .row-group.is-in .row__track > li { opacity: 1; transform: none; }
 
-/* hero cover: sits on the right like key art; text side stays clean */
+/* hero cover: sits on the right like key art; text side stays clean while preview remains clear */
 @media (min-width: 761px) {
-  .hero--cover .hero__cover { left: auto; right: 0; width: 62%; }
+  .hero--cover .hero__cover { left: auto; right: 0; width: 62%; filter: brightness(1.06) contrast(1.03); }
   .hero--cover .hero__art::after {
     background:
-      linear-gradient(90deg, var(--bg) 38%, rgba(9,9,11,.75) 52%, rgba(9,9,11,.15) 80%),
-      linear-gradient(180deg, var(--bg) 0, rgba(9,9,11,0) 22%),
-      linear-gradient(0deg, var(--bg) 4%, rgba(9,9,11,0) 45%);
+      linear-gradient(90deg, var(--bg) 34%, rgba(9,9,11,.68) 48%, rgba(9,9,11,.08) 76%),
+      linear-gradient(180deg, var(--bg) 0, rgba(9,9,11,0) 20%),
+      linear-gradient(0deg, var(--bg) 4%, rgba(9,9,11,0) 40%);
   }
 }
 .stats { gap: 10px 20px; }
@@ -404,9 +404,13 @@ main { padding-bottom: 48px; }
 .dialog__art.card__art--icon .card__icon { width: 92px; height: 92px; max-height: none; object-fit: contain; }
 .dialog__art > img:not(.card__icon) { width: 100%; height: 100%; object-fit: cover; }
 
-/* ---------- Email button in the hero ---------- */
-.intro__email { margin-left: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); font-size: 13px; font-weight: 600; text-decoration: none; color: var(--text); background: rgba(255,255,255,.06); transition: background var(--t-fast), border-color var(--t-fast); white-space: nowrap; }
+/* ---------- Quick-action pills in the hero ---------- */
+.hero .intro { flex-wrap: wrap; }
+.intro__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: 4px; }
+.intro__email { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); font-size: 13px; font-weight: 600; text-decoration: none; color: var(--text); background: rgba(255,255,255,.06); transition: background var(--t-fast), border-color var(--t-fast); white-space: nowrap; }
 .intro__email:hover { background: var(--accent); border-color: var(--accent); }
+.intro__link { border-color: rgba(255,255,255,.16); color: #e4e4ea; background: rgba(255,255,255,.04); }
+.intro__link:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); color: #fff; }
 
 /* ---------- Top 10 hard-skill posters: line icons ---------- */
 .top10__art img[src*="/skills/"] { width: 44%; opacity: .95; }
@@ -532,6 +536,12 @@ main { padding-bottom: 48px; }
 }
 .nav__links.is-dragging, .nav__links.is-dragging a { cursor: grabbing; user-select: none; }
 
+/* Card rows: draggable with a mouse too (dragToScroll in home.js). Snap pauses mid-drag
+   so the strip follows the pointer, then settles on the nearest card on release. */
+.row__track.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.row__track.is-dragging .card { cursor: grabbing; pointer-events: none; }
+.row__track.is-dragging img { -webkit-user-drag: none; }
+
 /* ---------- GitHub language bars ---------- */
 .langbar { margin: 0 0 18px; }
 .langbar__caption { margin: 0 0 8px !important; font-size: 13px; color: var(--muted); }
@@ -607,3 +617,17 @@ main { padding-bottom: 48px; }
   .card__badge { transition: opacity var(--t-fast) var(--ease); }
   .card:has(.card__tags):is(:hover, :focus-visible) .card__badge { opacity: 0; transition-delay: 200ms; }
 }
+
+/* ---------- Enriched Case Study cards ---------- */
+.case__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.case__pill { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: rgba(244,63,94,.16); border: 1px solid rgba(244,63,94,.4); color: #fda4af; white-space: nowrap; }
+.case__outcome { color: #e4e4ea; margin: 2px 0 4px; font-size: 14.5px; line-height: 1.5; }
+.case__tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 4px 0 8px; padding: 0; }
+.case__tags li { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
+
+/* ---------- System architecture flow (case study pages) ---------- */
+.arch-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
+.arch-flow li { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; border-radius: var(--radius); background: linear-gradient(135deg, hsl(var(--hue, 350) 70% 40% / .14), transparent 70%), var(--surface); border: 1px solid var(--line); }
+.arch-flow__step { flex: none; font: 400 28px/1 var(--font-display); color: var(--accent); letter-spacing: .04em; }
+.arch-flow h3 { margin: 0 0 4px; font-size: 15.5px; }
+.arch-flow p { font-size: 13.5px; color: var(--muted); line-height: 1.5; }

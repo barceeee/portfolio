@@ -116,27 +116,32 @@ function initNavSwipe(ul, onUserMove) {
   ul.addEventListener("touchmove", onUserMove, { passive: true });
   ul.addEventListener("wheel", onUserMove, { passive: true });
 
-  // Mouse: click-and-drag to move the strip. A real drag swallows the click that follows it.
+  dragToScroll(ul, onUserMove);
+}
+
+/* Mouse click-and-drag for a side-scrolling strip (touch already swipes natively).
+   A real drag swallows the click that follows it, so dragging across a card or tab doesn't open it. */
+function dragToScroll(el, onMove = () => {}) {
   let startX = 0, startLeft = 0, dragging = false, moved = false;
-  ul.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "mouse" || e.button !== 0 || ul.scrollWidth <= ul.clientWidth) return;
-    dragging = true; moved = false; startX = e.clientX; startLeft = ul.scrollLeft;
+  el.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || el.scrollWidth <= el.clientWidth) return;
+    dragging = true; moved = false; startX = e.clientX; startLeft = el.scrollLeft;
   });
   addEventListener("pointermove", (e) => {
     if (!dragging) return;
     const dx = e.clientX - startX;
     if (!moved && Math.abs(dx) < 5) return;
-    if (!moved) { moved = true; ul.classList.add("is-dragging"); }
-    ul.scrollLeft = startLeft - dx;
-    onUserMove();
+    if (!moved) { moved = true; el.classList.add("is-dragging"); } // also pauses scroll-snap (CSS)
+    el.scrollLeft = startLeft - dx;
+    onMove();
   });
   addEventListener("pointerup", () => {
     if (!dragging) return;
     dragging = false;
-    ul.classList.remove("is-dragging");
+    el.classList.remove("is-dragging"); // snap comes back on, settling on the nearest card
   });
-  ul.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-  ul.addEventListener("dragstart", (e) => e.preventDefault()); // links would otherwise start a native drag
+  el.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  el.addEventListener("dragstart", (e) => e.preventDefault()); // links and images would otherwise start a native drag
 }
 
 /* ---------- Stats strip (computed from the data, nothing hard-coded) ---------- */
@@ -186,6 +191,7 @@ function renderAbout(profile) {
   const facts = [
     has(profile.location) && ["📍", profile.location, null],
     has(profile.email) && ["✉", profile.email, `mailto:${profile.email}`],
+    safeUrl(profile.resumeUrl) && ["📄", "Download CV (PDF)", safeUrl(profile.resumeUrl)],
     ...(profile.socials || []).filter((s) => safeUrl(s.url)).map((s) => ["↗", s.label, safeUrl(s.url)]),
   ].filter(Boolean);
   return h("section", { class: "about reveal", id: "about", "aria-labelledby": "about-title" },
@@ -221,6 +227,8 @@ function withArrows(track, title) {
   }
   track.addEventListener("scroll", sync, { passive: true });
   new ResizeObserver(sync).observe(track);
+  // Top 10 moves with its arrows only (by design); every other row can also be dragged.
+  if (!track.classList.contains("top10__track")) dragToScroll(track);
   return h("div", { class: "row__viewport" }, prev, track, next);
 }
 
@@ -256,22 +264,30 @@ function renderHero(item, profile, categories) {
 
 function renderIntro(profile) {
   if (!has(profile.bio) && !has(profile.name)) return null;
+  const actions = [
+    has(profile.email) && h("a", { class: "intro__email", href: `mailto:${profile.email}`, title: profile.email }, "✉ Email me"),
+    ...(profile.socials || []).filter((s) => safeUrl(s.url)).map((s) =>
+      h("a", { class: "intro__email intro__link", href: safeUrl(s.url), ...linkAttrs(safeUrl(s.url)) }, `${s.label} ↗`)),
+    safeUrl(profile.resumeUrl) && h("a", { class: "intro__email intro__link", href: safeUrl(profile.resumeUrl), ...linkAttrs(safeUrl(profile.resumeUrl)) }, "📄 Resume"),
+  ].filter(Boolean);
   return h("div", { class: "intro reveal", "aria-label": "About" },
     has(profile.photo) ? h("img", { class: "intro__photo", src: profile.photo, alt: "", width: 44, height: 44, onerror: (e) => e.currentTarget.remove() }) : null,
     h("p", { class: "intro__text" }, h("strong", {}, profile.name), profile.headline ? h("span", {}, profile.headline) : null),
-    has(profile.email) ? h("a", { class: "intro__email", href: `mailto:${profile.email}`, title: profile.email }, "✉ Email me") : null);
+    actions.length ? h("div", { class: "intro__actions" }, actions) : null);
 }
 
 function renderNavLinks(categories) {
   const ul = document.querySelector(".nav__links");
-  const visible = categories.filter((c) => c.items.length || isDev);
-  ul.replaceChildren(
-    h("li", {}, h("a", { href: "#row-top10" }, "Top 10")),
-    h("li", {}, h("a", { href: "#about" }, "About")),
-    h("li", {}, h("a", { href: "#soft-skills" }, "Soft Skills")),
-    ...visible.map((c) => h("li", {}, h("a", { href: `#row-${c.id}` }, c.title))),
-    h("li", {}, h("a", { href: "#case-studies" }, "Case studies"))
-  );
+  const ids = new Set(categories.filter((c) => c.items.length || isDev).map((c) => c.id));
+  const navItems = [
+    ["#row-top10", "Top 10"],
+    ["#about", "About"],
+    ids.has("languages") && ["#row-languages", "Stack"],
+    (ids.has("certifications") || ids.has("education")) && ["#row-certifications", "Credentials"],
+    (ids.has("freelancing") || ids.has("projects")) && ["#row-freelancing", "Projects"],
+    ["#case-studies", "Case Studies"],
+  ].filter(Boolean);
+  ul.replaceChildren(...navItems.map(([href, label]) => h("li", {}, h("a", { href }, label))));
 }
 
 /* Consecutive categories sharing a "cluster" (categories.json) sit side by side on wide screens. */
@@ -383,18 +399,26 @@ function renderCard(item) {
 /* ---------- Case studies (Freelancing + Capstone) ---------- */
 function renderCaseStudies(categories) {
   const items = categories.filter((c) => ["freelancing", "capstone"].includes(c.id)).flatMap((c) => c.items).filter((i) => i.slug);
-  const list = h("ul", { class: "cases" }, items.map((item, i) =>
-    h("li", { class: "reveal", style: `--delay:${i * 80}ms` },
+  const list = h("ul", { class: "cases" }, items.map((item, i) => {
+    const cs = item.caseStudy || {};
+    const leadOutcome = Array.isArray(cs.outcomes) && cs.outcomes[0] ? cs.outcomes[0] : "";
+    const stack = Array.isArray(item.techStack) ? item.techStack.slice(0, 4) : [];
+    const modeTag = cs.demoUrl ? "▶ Playable demo" : (cs.liveUrl ? "● Live site" : "");
+    return h("li", { class: "reveal", style: `--delay:${i * 80}ms` },
       h("a", { class: "case", href: caseStudyUrl(item), style: `--hue:${item._cat.hue}` },
-        h("span", { class: "case__kicker" }, [item._cat.title, item.date].filter(has).join(" · ")),
+        h("div", { class: "case__top" },
+          h("span", { class: "case__kicker" }, [item.role || item._cat.title, item.date].filter(has).join(" · ")),
+          modeTag ? h("span", { class: "case__pill" }, modeTag) : null),
         h("h3", { class: "case__title" }, item.shortTitle || item.title),
-        has(item.description) ? h("p", { class: "case__desc" }, item.description) : null,
-        h("span", { class: "case__cta" }, "Read case study →")))));
+        has(leadOutcome) ? h("p", { class: "case__outcome" }, leadOutcome) : (has(item.description) ? h("p", { class: "case__desc" }, item.description) : null),
+        stack.length ? h("ul", { class: "case__tags" }, stack.map((t) => h("li", {}, t))) : null,
+        h("span", { class: "case__cta" }, "Read full case study →")));
+  }));
 
   if (!items.length && !isDev) return null;
   return h("section", { class: "section", id: "case-studies", "aria-labelledby": "cs-title" },
-    h("h2", { class: "section__title reveal", id: "cs-title" }, "Freelancing & Capstone"),
-    h("p", { class: "section__lead reveal" }, "In-depth case studies: the problem, the stack, what I built and how it turned out."),
+    h("h2", { class: "section__title reveal", id: "cs-title" }, "Case Studies"),
+    h("p", { class: "section__lead reveal" }, "Executive breakdown of my capstone and client systems: architecture, key outcomes, and live demos."),
     items.length ? list : devNote("Add entries with a \"slug\" to data/freelancing.json and data/capstone.json and they appear here, each with its own page at /projects/<slug>."));
 }
 
